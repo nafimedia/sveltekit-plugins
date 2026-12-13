@@ -1,0 +1,50 @@
+{
+  "slug": "forms",
+  "name": "Form Builder & Survei",
+  "description": "Pembuat formulir kustom, kuesioner survei, dan pengumpulan tanggapan publik mandiri.",
+  "version": "1.0.0",
+  "icon": "ClipboardList",
+  "route": "/forms",
+  "isCore": false,
+  "isAddon": true,
+  "order": 11,
+  "extraRoutes": [
+    "src/routes/(marketing)/f"
+  ],
+  "serviceNames": [
+    "form.service.ts"
+  ],
+  "componentDirs": [
+    "forms"
+  ],
+  "migrationScripts": [
+    "scripts/migrate-forms.mjs"
+  ],
+  "repoSlug": "sveltekit-plugins",
+  "features": [
+    "**Perancang Formulir Drag-and-Drop**: Susun pertanyaan kuesioner dengan 10 tipe input (teks pendek, paragraf, pilihan ganda, kotak centang, dropdown, rating bintang, tanggal, waktu, angka, email).",
+    "**Halaman Publik Mandiri (`/f/[slug]`)**: Bagikan tautan publik siap isi lengkap tema responsif, batas kuota respons, dan halaman terima kasih/redirect kustom.",
+    "**Analitik & Rekap Tanggapan**: Grafik ringkasan per pertanyaan serta tabel jawaban individual yang mudah ditinjau.",
+    "**Ekspor CSV Instan**: Unduh seluruh tanggapan formulir ke file spreadsheet siap olah dengan sanitasi formula.",
+    "**Notifikasi Email Otomatis**: Pemberitahuan langsung ke admin setiap kali ada tanggapan baru masuk."
+  ],
+  "createdAt": "2026-12-13T11:35:24.233Z",
+  "totalFiles": 15,
+  "files": [
+    "src/routes/(app)/forms/+page.server.ts",
+    "src/routes/(app)/forms/+page.svelte",
+    "src/routes/(app)/forms/builder/[id]/+page.server.ts",
+    "src/routes/(app)/forms/builder/[id]/+page.svelte",
+    "src/routes/(app)/forms/[id]/export/+server.ts",
+    "src/routes/(app)/forms/[id]/responses/+page.server.ts",
+    "src/routes/(app)/forms/[id]/responses/+page.svelte",
+    "src/routes/(marketing)/f/[slug]/+page.server.ts",
+    "src/routes/(marketing)/f/[slug]/+page.svelte",
+    "src/lib/components/forms/builder/FormBuilderPreviewTab.svelte",
+    "src/lib/components/forms/builder/FormBuilderSettingsTab.svelte",
+    "src/lib/components/forms/builder/formBuilderUtils.ts",
+    "src/lib/components/forms/builder/FormQuestionCard.svelte",
+    "src/lib/server/services/form.service.ts",
+    "scripts/migrate-forms.mjs"
+  ]
+}

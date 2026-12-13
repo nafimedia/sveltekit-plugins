@@ -1,0 +1,42 @@
+{
+  "slug": "analytics",
+  "name": "Analitik Web Mandiri",
+  "description": "Pelacakan lalu lintas pengunjung ramah privasi (zero-cookie), sumber trafik, dan artikel terpopuler.",
+  "version": "1.0.0",
+  "icon": "ChartColumn",
+  "route": "/analytics",
+  "isCore": false,
+  "isAddon": true,
+  "order": 12,
+  "extraRoutes": [
+    "src/routes/api/v1/analytics"
+  ],
+  "serviceNames": [
+    "analytics.service.ts"
+  ],
+  "componentDirs": [
+    "analytics"
+  ],
+  "migrationScripts": [
+    "scripts/migrate-analytics.mjs"
+  ],
+  "repoSlug": "sveltekit-plugins",
+  "features": [
+    "**Pelacakan Zero-Cookie Ramah Privasi**: Menghitung pengunjung unik dan tayangan halaman melalui endpoint `/api/v1/analytics/collect` tanpa cookie pihak ketiga.",
+    "**Grafik Tren Kunjungan SVG**: Visualisasi tren pageviews dan pengunjung unik untuk rentang Hari Ini, 7 Hari, 30 Hari, dan Bulan Ini.",
+    "**Halaman Terpopuler & Sumber Rujukan**: Identifikasi halaman paling sering dikunjungi serta kategori sumber trafik (`direct`, `search`, `social`, `referral`).",
+    "**Distribusi Perangkat, Browser & OS**: Pemetaan perangkat desktop/mobile/tablet dan sistem operasi pengunjung.",
+    "**Kunjungan Real-Time & Ekspor CSV**: Pantau pengunjung aktif saat ini dan unduh laporan trafik ke format CSV."
+  ],
+  "createdAt": "2026-12-13T11:35:27.444Z",
+  "totalFiles": 7,
+  "files": [
+    "src/routes/(app)/analytics/+page.server.ts",
+    "src/routes/(app)/analytics/+page.svelte",
+    "src/routes/(app)/analytics/export/+server.ts",
+    "src/routes/api/v1/analytics/collect/+server.ts",
+    "src/lib/components/analytics/AnalyticsChart.svelte",
+    "src/lib/server/services/analytics.service.ts",
+    "scripts/migrate-analytics.mjs"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "slug": "newsletter",
+  "name": "Pelanggan & Buletin",
+  "description": "Manajemen daftar email pelanggan buletin dan pengiriman siaran warta berita (broadcast).",
+  "version": "1.0.0",
+  "icon": "Mail",
+  "route": "/newsletter",
+  "isCore": false,
+  "isAddon": true,
+  "order": 10,
+  "extraRoutes": [
+    "src/routes/api/v1/newsletter"
+  ],
+  "serviceNames": [
+    "newsletter.service.ts"
+  ],
+  "repoSlug": "sveltekit-plugins",
+  "features": [
+    "**Pendaftaran Buletin Publik (`/api/v1/newsletter/subscribe`)**: Terhubung langsung dengan widget berlangganan di blog sidebar, footer, dan banner CTA landing page.",
+    "**Manajemen Daftar Pelanggan**: Tambah, filter, dan pantau status pelanggan (`active` vs `unsubscribed`) beserta sumber pendaftaran.",
+    "**Kampanye Email Broadcast**: Susun buletin HTML dan kirim siaran warta berita ke seluruh pelanggan aktif dengan antrean email latar belakang.",
+    "**Riwayat Siaran Terkirim**: Lacak jumlah penerima dan waktu pengiriman setiap edisi buletin."
+  ],
+  "createdAt": "2026-12-13T11:35:33.426Z",
+  "totalFiles": 4,
+  "files": [
+    "src/routes/(app)/newsletter/+page.server.ts",
+    "src/routes/(app)/newsletter/+page.svelte",
+    "src/routes/api/v1/newsletter/subscribe/+server.ts",
+    "src/lib/server/services/newsletter.service.ts"
+  ]
+}

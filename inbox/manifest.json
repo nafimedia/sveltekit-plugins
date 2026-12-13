@@ -1,0 +1,32 @@
+{
+  "slug": "inbox",
+  "name": "Kotak Pesan Masuk (Leads)",
+  "description": "Pusat pengelolaan formulir kontak publik, pesan kerja sama, dan pertanyaan pengunjung.",
+  "version": "1.0.0",
+  "icon": "Inbox",
+  "route": "/inbox",
+  "isCore": false,
+  "isAddon": true,
+  "order": 9,
+  "extraRoutes": [
+    "src/routes/api/v1/contact"
+  ],
+  "serviceNames": [
+    "contact.service.ts"
+  ],
+  "repoSlug": "sveltekit-plugins",
+  "features": [
+    "**Endpoint Formulir Kontak Publik (`/api/v1/contact`)**: Menerima pesan pertanyaan dan prospek bisnis dari landing page dengan rate-limit dan proteksi spam.",
+    "**Alur Status Tindak Lanjut**:Kelola status pesan masuk (`new`, `read`, `replied`, `archived`, `spam`) beserta catatan internal admin.",
+    "**Notifikasi Real-Time ke Admin**: Setiap pesan kontak baru otomatis memicu notifikasi ke administrator tenant aktif.",
+    "**Isolasi Multi-Tenant Penuh**: Seluruh rekaman leads terpisah aman per organisasi (`tenant_id`)."
+  ],
+  "createdAt": "2026-12-13T11:35:30.297Z",
+  "totalFiles": 4,
+  "files": [
+    "src/routes/(app)/inbox/+page.server.ts",
+    "src/routes/(app)/inbox/+page.svelte",
+    "src/routes/api/v1/contact/+server.ts",
+    "src/lib/server/services/contact.service.ts"
+  ]
+}
