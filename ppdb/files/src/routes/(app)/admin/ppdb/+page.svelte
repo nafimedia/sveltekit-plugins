@@ -25,7 +25,8 @@
 		X,
 		Globe,
 		Check,
-		CircleAlert
+		CircleAlert,
+		MessageCircle
 	} from '@lucide/svelte';
 
 	interface Props {
@@ -41,6 +42,12 @@
 	const publicPortalHref = '/ppdb';
 	const publicStatusHref = '/ppdb/cek-status';
 	const currentOrigin = $derived(page.url.origin);
+	const tenantName = $derived(
+		(page.data as { tenant?: { name?: string } })?.tenant?.name || 'Panitia PPDB'
+	);
+	const isPpdbHomeEnabled = $derived(data.portalConfig?.landingPath === '/ppdb');
+	const mappedSubdomains = $derived(data.portalConfig?.ppdbSubdomains || []);
+	let newSubdomainInput = $state('');
 
 	// Filter state
 	let searchQuery = $state('');
@@ -177,6 +184,74 @@
 	function docTypeLabel(docType: string): string {
 		const map = t.docTypes as Record<string, string>;
 		return map[docType] || docType;
+	}
+
+	function normalizeWhatsAppPhone(raw: string): string {
+		const digits = (raw || '').replace(/\D/g, '');
+		if (!digits) return '';
+		if (digits.startsWith('0')) return `62${digits.slice(1)}`;
+		if (digits.startsWith('8')) return `62${digits}`;
+		return digits;
+	}
+
+	function buildWhatsAppUrl(
+		app: ApplicantWithRelations,
+		overrideStatus?: string,
+		overrideNotes?: string
+	): string {
+		const phone = normalizeWhatsAppPhone(app.parentPhone);
+		if (phone.length < 8) return '';
+
+		const status = overrideStatus || app.status;
+		const notes = (overrideNotes !== undefined ? overrideNotes : app.reviewerNotes) || '';
+		const statusUrl = `${currentOrigin}/ppdb/cek-status?reg=${encodeURIComponent(app.registrationNumber)}&nisn=${encodeURIComponent(app.nisn)}`;
+		const isEn = i18n.locale === 'en';
+
+		let statusMessage: string;
+		if (isEn) {
+			if (status === 'accepted') {
+				statusMessage = `Congratulations! Applicant *${app.fullName}* has been *ACCEPTED* for *${app.waveName}* (${app.track} - ${app.program}). Please check re-enrollment instructions on our status portal.`;
+			} else if (status === 'verified') {
+				statusMessage = `Documents for applicant *${app.fullName}* have been *VERIFIED* by the committee for *${app.waveName}*. Please await the official selection announcement.`;
+			} else if (status === 'waitlisted') {
+				statusMessage = `Applicant *${app.fullName}* is currently placed on the *WAITLIST* for *${app.waveName}*.`;
+			} else if (status === 'rejected') {
+				statusMessage = `Thank you for registering at ${tenantName}. At this time, applicant *${app.fullName}* has not passed the selection for *${app.waveName}*.`;
+			} else {
+				statusMessage = `We have received the PPDB registration for *${app.fullName}* on *${app.waveName}*. Our committee is currently reviewing the submitted documents.`;
+			}
+		} else {
+			if (status === 'accepted') {
+				statusMessage = `Selamat! Calon peserta didik *${app.fullName}* dinyatakan *DITERIMA* pada seleksi *${app.waveName}* (${app.track} - ${app.program}). Silakan ikuti informasi daftar ulang sesuai arahan panitia.`;
+			} else if (status === 'verified') {
+				statusMessage = `Berkas pendaftaran atas nama *${app.fullName}* pada *${app.waveName}* telah *TERVERIFIKASI* oleh panitia. Silakan pantau jadwal pengumuman kelulusan secara berkala.`;
+			} else if (status === 'waitlisted') {
+				statusMessage = `Pendaftar atas nama *${app.fullName}* pada *${app.waveName}* saat ini berstatus *CADANGAN*. Panitia akan menginformasikan apabila kuota tersedia.`;
+			} else if (status === 'rejected') {
+				statusMessage = `Terima kasih telah mendaftar di ${tenantName}. Mohon maaf, saat ini pendaftar atas nama *${app.fullName}* belum dapat diterima pada *${app.waveName}*.`;
+			} else {
+				statusMessage = `Data pendaftaran PPDB atas nama *${app.fullName}* pada *${app.waveName}* telah kami terima dan sedang menunggu verifikasi berkas oleh panitia.`;
+			}
+		}
+
+		const lines = [
+			isEn
+				? `Hello Mr./Mrs. *${app.parentName}*,`
+				: `Assalamu'alaikum / Salam Sejahtera Bapak/Ibu *${app.parentName}*,`,
+			'',
+			statusMessage,
+			'',
+			`${isEn ? 'Registration No' : 'No. Pendaftaran'}: *${app.registrationNumber}*`,
+			`NISN: ${app.nisn}`,
+			...(notes.trim() ? [`${t.committeeNotes}: ${notes.trim()}`] : []),
+			'',
+			`${isEn ? 'Track status online' : 'Cek status & berkas online'}:`,
+			statusUrl,
+			'',
+			`— *${tenantName}*`
+		];
+
+		return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
 	}
 </script>
 
@@ -476,6 +551,18 @@
 									</td>
 									<td class="text-right py-2.5 px-3 whitespace-nowrap">
 										<div class="inline-flex items-center gap-1">
+											{#if buildWhatsAppUrl(app)}
+												<a
+													href={buildWhatsAppUrl(app)}
+													target="_blank"
+													rel="noopener noreferrer"
+													title={t.whatsappActionTitle}
+													aria-label={t.whatsappActionTitle}
+													class="p-1.5 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+												>
+													<MessageCircle class="w-3.5 h-3.5" />
+												</a>
+											{/if}
 											<button
 												type="button"
 												onclick={() => openApplicantModal(app)}
@@ -513,20 +600,130 @@
 			{/if}
 		</div>
 	{:else}
-		<!-- Multi-Tenant Subdomain Info Banner -->
+		<!-- Multi-Tenant Portal & Subdomain Routing Card -->
 		<div
-			class="p-4 rounded-2xl border border-indigo-200 dark:border-indigo-900/50 bg-indigo-50/70 dark:bg-indigo-950/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+			class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4"
 		>
-			<div class="flex items-start gap-3">
-				<Globe class="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-				<div class="text-xs">
-					<p class="font-semibold text-slate-900 dark:text-white">{t.tenantDomainBannerTitle}</p>
-					<p class="text-slate-600 dark:text-slate-300 mt-0.5">{t.tenantDomainBannerDesc}</p>
-					<div class="flex flex-wrap items-center gap-3 mt-1.5 font-mono text-[11px] text-indigo-700 dark:text-indigo-300">
-						<span>{currentOrigin}{publicPortalHref}</span>
-						<span>{currentOrigin}{publicStatusHref}</span>
+			<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+				<div class="flex items-start gap-3">
+					<div
+						class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0"
+					>
+						<Globe class="w-4 h-4" />
+					</div>
+					<div class="text-xs">
+						<div class="flex flex-wrap items-center gap-2">
+							<p class="font-semibold text-slate-900 dark:text-white">{t.tenantDomainBannerTitle}</p>
+							<span
+								class="px-2 py-0.5 rounded-full text-[11px] font-medium {isPpdbHomeEnabled
+									? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+									: 'bg-slate-500/10 text-slate-600 dark:text-slate-400'}"
+							>
+								{isPpdbHomeEnabled ? t.tenantHomeEnabled : t.tenantHomeDefault}
+							</span>
+						</div>
+						<p class="text-slate-600 dark:text-slate-300 mt-0.5">{t.tenantDomainBannerDesc}</p>
+						<div class="flex flex-wrap items-center gap-3 mt-1 font-mono text-[11px] text-indigo-600 dark:text-indigo-400">
+							<span>{currentOrigin}{publicPortalHref}</span>
+							<span>{currentOrigin}{publicStatusHref}</span>
+						</div>
 					</div>
 				</div>
+
+				<form
+					method="POST"
+					action="?/saveTenantLanding"
+					use:enhance={() => {
+						return async ({ result, update }) => {
+							await update();
+							if (result.type === 'success') toast.success(common.saved);
+							else if (result.type === 'failure') {
+								const msg = (result.data as { error?: string } | undefined)?.error;
+								toast.error(msg || common.error);
+							}
+						};
+					}}
+					class="shrink-0"
+				>
+					<input type="hidden" name="usePpdbAsHome" value={isPpdbHomeEnabled ? 'false' : 'true'} />
+					<button
+						type="submit"
+						class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer {isPpdbHomeEnabled
+							? 'border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+							: 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm'}"
+					>
+						{isPpdbHomeEnabled ? t.disablePpdbHome : t.enablePpdbHome}
+					</button>
+				</form>
+			</div>
+
+			<div class="border-t border-slate-200 dark:border-slate-800 pt-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+				<div class="text-xs space-y-1">
+					<p class="font-medium text-slate-800 dark:text-slate-200">{t.subdomainMapTitle}</p>
+					<p class="text-[11px] text-slate-500 dark:text-slate-400">{t.subdomainMapDesc}</p>
+					<div class="flex flex-wrap items-center gap-1.5 pt-1">
+						{#if mappedSubdomains.length === 0}
+							<span class="text-[11px] text-slate-400 dark:text-slate-500">{t.noSubdomainMapped}</span>
+						{:else}
+							{#each mappedSubdomains as hostName (hostName)}
+								<form
+									method="POST"
+									action="?/removePpdbDomainRoute"
+									use:enhance={() => {
+										return async ({ result, update }) => {
+											await update();
+											if (result.type === 'success') toast.success(common.saved);
+										};
+									}}
+									class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+								>
+									<input type="hidden" name="domain" value={hostName} />
+									<span>{hostName} → /ppdb</span>
+									<button
+										type="submit"
+										aria-label={common.delete}
+										class="hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+									>
+										<X class="w-3 h-3" />
+									</button>
+								</form>
+							{/each}
+						{/if}
+					</div>
+				</div>
+
+				<form
+					method="POST"
+					action="?/addPpdbDomainRoute"
+					use:enhance={() => {
+						return async ({ result, update }) => {
+							await update();
+							if (result.type === 'success') {
+								newSubdomainInput = '';
+								toast.success(common.saved);
+							} else if (result.type === 'failure') {
+								const msg = (result.data as { error?: string } | undefined)?.error;
+								toast.error(msg || common.error);
+							}
+						};
+					}}
+					class="flex items-center gap-2 shrink-0"
+				>
+					<input
+						type="text"
+						name="domain"
+						required
+						bind:value={newSubdomainInput}
+						placeholder={t.subdomainPlaceholder}
+						class="min-w-50 py-1.5 px-3 text-xs font-mono rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+					/>
+					<button
+						type="submit"
+						class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+					>
+						{t.addSubdomainBtn}
+					</button>
+				</form>
 			</div>
 		</div>
 
@@ -880,21 +1077,37 @@
 					></textarea>
 				</div>
 
-				<div class="flex justify-end gap-2">
-					<button
-						type="button"
-						onclick={() => (selectedApplicantId = null)}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
-					>
-						{common.cancel}
-					</button>
-					<button
-						type="submit"
-						disabled={isSavingApplicant}
-						class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
-					>
-						{isSavingApplicant ? common.saving : common.save}
-					</button>
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					{#if buildWhatsAppUrl(detailApplicant, modalStatus, modalReviewerNotes)}
+						<a
+							href={buildWhatsAppUrl(detailApplicant, modalStatus, modalReviewerNotes)}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-emerald-200 dark:border-emerald-800/60 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 transition-colors"
+						>
+							<MessageCircle class="w-3.5 h-3.5" />
+							{t.sendWhatsapp}
+						</a>
+					{:else}
+						<span></span>
+					{/if}
+
+					<div class="flex items-center gap-2">
+						<button
+							type="button"
+							onclick={() => (selectedApplicantId = null)}
+							class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
+						>
+							{common.cancel}
+						</button>
+						<button
+							type="submit"
+							disabled={isSavingApplicant}
+							class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer disabled:opacity-50"
+						>
+							{isSavingApplicant ? common.saving : common.save}
+						</button>
+					</div>
 				</div>
 			</form>
 		</div>

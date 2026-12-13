@@ -1,8 +1,8 @@
 {
   "slug": "ppdb",
   "name": "PPDB / SPMB Online Sekolah & Madrasah",
-  "description": "Portal pendaftaran siswa baru daring multi-tenant, gelombang & kuota jalur seleksi, unggah berkas PDF/foto, kartu bukti pendaftaran, cek status kelulusan, dan ekspor CSV.",
-  "version": "1.0.0",
+  "description": "Portal pendaftaran siswa baru daring multi-tenant, gelombang & kuota jalur seleksi, unggah berkas PDF/foto, kartu bukti pendaftaran, cek status kelulusan, template WA, dan ekspor CSV.",
+  "version": "1.1.0",
   "icon": "GraduationCap",
   "route": "/admin/ppdb",
   "isCore": false,
@@ -21,15 +21,16 @@
     "scripts/migrate-ppdb.mjs"
   ],
   "repoSlug": "sveltekit-plugins",
-  "releaseTag": "v1.2.0",
+  "releaseTag": "v1.2.1",
   "features": [
-    "**Isolasi Multi-Tenant & Multi-Domain**: Siap melayani portal sekolah utama maupun subdomain/custom domain khusus PPDB (misalnya `ppdb.mabirhud.sch.id`) dalam 1 basis data terisolasi `tenant_id`.",
+    "**Isolasi Multi-Tenant & Multi-Domain**: Siap melayani portal sekolah utama maupun subdomain/custom domain khusus PPDB (misalnya `ppdb.mabirhud.sch.id` otomatis diarahkan ke `/ppdb` dari root `/`) dalam 1 basis data terisolasi `tenant_id`.",
     "**Manajemen Gelombang, Kuota & Jadwal**: Pengaturan gelombang PPDB per tahun ajaran, daftar jalur seleksi (`Zonasi`, `Prestasi`, `Afirmasi`, `Pindahan`), pilihan program/jurusan, serta batas kuota real-time.",
     "**Formulir Publik & Unggah Berkas (`/ppdb`)**: Pendaftaran daring responsif dengan validasi NISN duplikat per gelombang, unggah berkas KK/Akta/Rapor/Ijazah/Foto/Sertifikat, dan cetak kartu bukti pendaftaran (`PPDB-YYYY-NNNN`).",
     "**Cek Status & Kontrol Publikasi Pengumuman (`/ppdb/cek-status`)**: Pelacakan progres verifikasi berkas oleh calon siswa dan penyembunyian hasil akhir hingga panitia membuka saklar publikasi pengumuman.",
-    "**Panel Panitia & Ekspor CSV (`/admin/ppdb`)**: 4 KPI ringkasan real-time, verifikasi berkas per lampiran, penetapan status kelulusan (`Diterima`, `Cadangan`, `Tidak Diterima`), serta ekspor data pendaftar CSV aman dari injeksi rumus."
+    "**Notifikasi WhatsApp Otomatis (`wa.me`)**: Kirim template pesan status pendaftaran (`Menunggu Verifikasi`, `Terverifikasi`, `Diterima`, `Cadangan`, `Tidak Diterima`) langsung ke WhatsApp orang tua beserta tautan cek status.",
+    "**Panel Panitia & Ekspor CSV (`/admin/ppdb`)**: 4 KPI ringkasan real-time, verifikasi berkas per lampiran, pengaturan domain/landing PPDB, serta ekspor data pendaftar CSV aman dari injeksi rumus."
   ],
-  "createdAt": "2026-12-13T12:09:30.565Z",
+  "createdAt": "2026-12-13T12:22:09.679Z",
   "totalFiles": 10,
   "files": [
     "src/routes/(app)/admin/ppdb/+page.server.ts",

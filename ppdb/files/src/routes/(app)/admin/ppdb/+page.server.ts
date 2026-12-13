@@ -6,6 +6,7 @@ import {
 	type PpdbDocVerificationStatus
 } from '$lib/server/services/ppdb.service';
 import { moduleService } from '$lib/server/services/module.service';
+import { tenantService } from '$lib/server/services/tenant.service';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user) {
@@ -53,8 +54,22 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		search
 	});
 
+	const tenantSettings = tenantService.parseTenantSettings(locals.tenant?.settings);
+	const domainLandingPaths =
+		tenantSettings.domainLandingPaths &&
+		typeof tenantSettings.domainLandingPaths === 'object' &&
+		!Array.isArray(tenantSettings.domainLandingPaths)
+			? (tenantSettings.domainLandingPaths as Record<string, string>)
+			: {};
+
 	return {
 		...overview,
+		portalConfig: {
+			landingPath: typeof tenantSettings.landingPath === 'string' ? tenantSettings.landingPath : '',
+			ppdbSubdomains: Object.entries(domainLandingPaths)
+				.filter(([, target]) => target === '/ppdb')
+				.map(([domain]) => domain)
+		},
 		filters: {
 			page,
 			limit,
@@ -286,6 +301,110 @@ export const actions: Actions = {
 
 		const deleted = await ppdbService.deleteApplicant(tenantId, applicantId, locals.user.id, event);
 		if (!deleted) return fail(404, { error: 'Pendaftar tidak ditemukan.' });
+		return { success: true };
+	},
+
+	saveTenantLanding: async (event) => {
+		const { request, locals } = event;
+		if (!locals.user || locals.user.role !== 'admin') {
+			return fail(403, { error: 'Unauthorized' });
+		}
+		const tenantId = locals.tenant?.id || locals.user.tenantId || 'tenant-default';
+
+		const fd = await request.formData();
+		const usePpdbAsHome = fd.get('usePpdbAsHome')?.toString() === 'true';
+
+		await tenantService.updateBranding(
+			tenantId,
+			{ settings: { landingPath: usePpdbAsHome ? '/ppdb' : '' } },
+			locals.user.id,
+			event
+		);
+
+		return { success: true };
+	},
+
+	addPpdbDomainRoute: async (event) => {
+		const { request, locals } = event;
+		if (!locals.user || locals.user.role !== 'admin') {
+			return fail(403, { error: 'Unauthorized' });
+		}
+		const tenantId = locals.tenant?.id || locals.user.tenantId || 'tenant-default';
+
+		const fd = await request.formData();
+		const rawDomain = fd.get('domain')?.toString() || '';
+		const cleanDomain = rawDomain
+			.trim()
+			.toLowerCase()
+			.replace(/^https?:\/\//, '')
+			.replace(/\/.*$/, '')
+			.split(':')[0];
+
+		if (
+			!cleanDomain ||
+			!cleanDomain.includes('.') ||
+			cleanDomain.includes(' ') ||
+			cleanDomain.startsWith('.') ||
+			cleanDomain.endsWith('.')
+		) {
+			return fail(400, { error: 'Format domain tidak valid (contoh: ppdb.mabirhud.sch.id).' });
+		}
+
+		const tenant = await tenantService.getTenantById(tenantId);
+		const existingSettings = tenantService.parseTenantSettings(tenant?.settings ?? locals.tenant?.settings);
+		const existingMap =
+			existingSettings.domainLandingPaths &&
+			typeof existingSettings.domainLandingPaths === 'object' &&
+			!Array.isArray(existingSettings.domainLandingPaths)
+				? (existingSettings.domainLandingPaths as Record<string, string>)
+				: {};
+
+		const nextMap: Record<string, string> = {
+			...existingMap,
+			[cleanDomain]: '/ppdb'
+		};
+
+		await tenantService.updateBranding(
+			tenantId,
+			{ settings: { domainLandingPaths: nextMap } },
+			locals.user.id,
+			event
+		);
+
+		return { success: true };
+	},
+
+	removePpdbDomainRoute: async (event) => {
+		const { request, locals } = event;
+		if (!locals.user || locals.user.role !== 'admin') {
+			return fail(403, { error: 'Unauthorized' });
+		}
+		const tenantId = locals.tenant?.id || locals.user.tenantId || 'tenant-default';
+
+		const fd = await request.formData();
+		const cleanDomain = (fd.get('domain')?.toString() || '').trim().toLowerCase();
+		if (!cleanDomain) {
+			return fail(400, { error: 'Domain wajib diisi.' });
+		}
+
+		const tenant = await tenantService.getTenantById(tenantId);
+		const existingSettings = tenantService.parseTenantSettings(tenant?.settings ?? locals.tenant?.settings);
+		const existingMap =
+			existingSettings.domainLandingPaths &&
+			typeof existingSettings.domainLandingPaths === 'object' &&
+			!Array.isArray(existingSettings.domainLandingPaths)
+				? ({ ...(existingSettings.domainLandingPaths as Record<string, string>) })
+				: {};
+
+		delete existingMap[cleanDomain];
+
+		await tenantService.updateBranding(
+			tenantId,
+			{ settings: { domainLandingPaths: existingMap } },
+			locals.user.id,
+			event
+		);
+
 		return { success: true };
 	}
 };
