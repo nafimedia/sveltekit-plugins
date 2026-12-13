@@ -1,4 +1,4 @@
-# SvelteKit SaaS Official Plugins Hub (`v1.0.0`)
+﻿# SvelteKit SaaS Official Plugins Hub (`v1.0.0`)
 
 Repositori resmi bundel plugin add-on modular untuk arsitektur **SvelteKit Enterprise SaaS**.
 
@@ -10,11 +10,13 @@ Repositori resmi bundel plugin add-on modular untuk arsitektur **SvelteKit Enter
 | `analytics` | Analitik Web Mandiri (Zero Cookie) | `/analytics` | `analytics-v1.0.0.zip` |
 | `inbox` | Kotak Pesan Masuk (Leads) | `/inbox` | `inbox-v1.0.0.zip` |
 | `newsletter` | Pelanggan & Buletin | `/newsletter` | `newsletter-v1.0.0.zip` |
+| `certificates` | Generator & Verifikasi Sertifikat | `/certificates` & `/verify/[code]` | `certificates-v1.0.0.zip` (Release `v1.1.0`) |
+| `documents` | Repository Dokumen & Unduhan PDF | `/documents` & `/sop` | `documents-v1.0.0.zip` (Release `v1.1.0`) |
 
 ## Cara Instalasi
 
 ### 1. Lewat Antarmuka Web (**1-Click Install**)
-Buka **Pengaturan Sistem → Plugin Manager → Tab "Plugin Store (GitHub)"**, lalu klik **Pasang (1-Click)** pada plugin yang diinginkan.
+Buka **Pengaturan Sistem â†’ Plugin Manager â†’ Tab "Plugin Store (GitHub)"**, lalu klik **Pasang (1-Click)** pada plugin yang diinginkan.
 
 ### 2. Lewat CLI
 ```bash
@@ -23,3 +25,4 @@ npx tsx scripts/module-install.ts https://github.com/nafimedia/sveltekit-plugins
 npx tsx scripts/module-install.ts https://github.com/nafimedia/sveltekit-plugins/releases/download/v1.0.0/inbox-v1.0.0.zip
 npx tsx scripts/module-install.ts https://github.com/nafimedia/sveltekit-plugins/releases/download/v1.0.0/newsletter-v1.0.0.zip
 ```
+

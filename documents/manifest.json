@@ -1,0 +1,53 @@
+{
+  "slug": "documents",
+  "name": "Repository Dokumen & SOP TI",
+  "description": "Pusat regulasi tata kelola, kebijakan keamanan informasi, SOP operasional teknis, dan user manual.",
+  "version": "1.0.0",
+  "icon": "BookOpen",
+  "route": "/documents",
+  "isCore": false,
+  "isAddon": true,
+  "order": 16,
+  "extraRoutes": [
+    "src/routes/(marketing)/sop",
+    "src/lib/data/governanceTemplates.ts"
+  ],
+  "serviceNames": [
+    "document.service.ts"
+  ],
+  "componentDirs": [
+    "documents"
+  ],
+  "migrationScripts": [
+    "scripts/migrate-documents.mjs"
+  ],
+  "repoSlug": "sveltekit-plugins",
+  "releaseTag": "v1.1.0",
+  "features": [
+    "**Repository Dokumen & Arsip Terpusat**: Kelola surat keputusan (SK), tata tertib, SOP, kalender akademik, dan brosur sekolah.",
+    "**Kontrol Akses & Versi**: Atur tingkat akses (`public`, `internal`, `restricted`), status efektif, siklus review, dan riwayat revisi versi.",
+    "**Portal Unduhan Publik (`/sop`)**: Halaman publik rapi untuk orang tua & siswa membaca pratinjau maupun mengunduh berkas PDF.",
+    "**Audit Log & Penghitung Unduhan**: Pantau jumlah unduhan dokumen dan ekspor rekap daftar dokumen ke format CSV."
+  ],
+  "createdAt": "2026-12-13T11:48:06.807Z",
+  "totalFiles": 17,
+  "files": [
+    "src/routes/(app)/documents/+page.server.ts",
+    "src/routes/(app)/documents/+page.svelte",
+    "src/routes/(app)/documents/new/+page.server.ts",
+    "src/routes/(app)/documents/new/+page.svelte",
+    "src/routes/(app)/documents/[id]/edit/+page.server.ts",
+    "src/routes/(app)/documents/[id]/edit/+page.svelte",
+    "src/routes/(app)/documents/[id]/print/+page.server.ts",
+    "src/routes/(app)/documents/[id]/print/+page.svelte",
+    "src/routes/(marketing)/sop/+page.server.ts",
+    "src/routes/(marketing)/sop/+page.svelte",
+    "src/lib/data/governanceTemplates.ts",
+    "src/lib/components/documents/DocumentCreateModal.svelte",
+    "src/lib/components/documents/DocumentDetailDrawer.svelte",
+    "src/lib/components/documents/DocumentRevisionModal.svelte",
+    "src/lib/components/documents/documentUtils.ts",
+    "src/lib/server/services/document.service.ts",
+    "scripts/migrate-documents.mjs"
+  ]
+}

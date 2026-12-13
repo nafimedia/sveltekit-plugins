@@ -1,0 +1,45 @@
+{
+  "slug": "certificates",
+  "name": "Generator & Verifikasi Sertifikat",
+  "description": "Desain template sertifikat, penerbitan massal dokumen kelulusan, dan halaman verifikasi keaslian via QR Code.",
+  "version": "1.0.0",
+  "icon": "Award",
+  "route": "/certificates",
+  "isCore": false,
+  "isAddon": true,
+  "order": 21,
+  "extraRoutes": [
+    "src/routes/verify"
+  ],
+  "serviceNames": [
+    "certificate.service.ts"
+  ],
+  "componentDirs": [
+    "certificates"
+  ],
+  "migrationScripts": [
+    "scripts/migrate-certificates.ts"
+  ],
+  "repoSlug": "sveltekit-plugins",
+  "releaseTag": "v1.1.0",
+  "features": [
+    "**Desain Template Sertifikat Fleksibel**: Mendukung orientasi lanskap dan potret lengkap logo instansi, stempel digital, serta hingga 2 penandatangan.",
+    "**Penerbitan Satuan & Massal**: Terbitkan sertifikat kelulusan, piagam prestasi, lomba, atau pelatihan secara cepat dengan penomoran otomatis.",
+    "**QR Code Verifikasi Publik (`/verify/[code]`)**: Halaman cek keaslian dokumen instan lewat pemindaian QR Code.",
+    "**Kontrol Status Sertifikat**: Kelola status `valid`, `revoked`, dan masa berlaku (`expired`) langsung dari panel admin."
+  ],
+  "createdAt": "2026-12-13T11:48:01.924Z",
+  "totalFiles": 10,
+  "files": [
+    "src/routes/(app)/certificates/+page.server.ts",
+    "src/routes/(app)/certificates/+page.svelte",
+    "src/routes/verify/[code]/+page.server.ts",
+    "src/routes/verify/[code]/+page.svelte",
+    "src/lib/components/certificates/CertificatePreview.svelte",
+    "src/lib/components/certificates/ImageUpload.svelte",
+    "src/lib/components/certificates/qrCode.ts",
+    "src/lib/components/certificates/SignaturePad.svelte",
+    "src/lib/server/services/certificate.service.ts",
+    "scripts/migrate-certificates.ts"
+  ]
+}
