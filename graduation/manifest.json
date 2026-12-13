@@ -1,0 +1,43 @@
+{
+  "slug": "graduation",
+  "name": "Kelulusan Online SKL Digital",
+  "description": "Portal pengumuman kelulusan siswa via NISN tanggal lahir, hitung mundur rilis otomatis, cetak Surat Keterangan Lulus digital ber-QR Code verifikasi, impor ekspor CSV.",
+  "version": "1.0.0",
+  "icon": "ScrollText",
+  "route": "/admin/graduation",
+  "isCore": false,
+  "isAddon": true,
+  "order": 26,
+  "extraRoutes": [
+    "src/routes/(app)/admin/graduation",
+    "src/routes/(marketing)/kelulusan"
+  ],
+  "serviceNames": [
+    "graduation.service.ts"
+  ],
+  "componentDirs": [],
+  "migrationScripts": [
+    "scripts/migrate-graduation.mjs"
+  ],
+  "repoSlug": "sveltekit-plugins",
+  "releaseTag": "v1.3.0",
+  "features": [
+    "**Isolasi Multi-Tenant Subdomain Khusus**: Mendukung domain utama sekolah maupun subdomain khusus seperti `kelulusan.mabirhud.sch.id` otomatis diarahkan ke `/kelulusan` dalam 1 basis data terisolasi `tenant_id`.",
+    "**Countdown Rilis Sinkron Server (`/kelulusan`)**: Mencegah akses hasil kelulusan sebelum waktu rilis resmi yang diatur panitia dengan hitung mundur Hari/Jam/Menit/Detik.",
+    "**Cetak SKL Digital Ber-QR Code (`/kelulusan/verifikasi/[code]`)**: Penerbitan Surat Keterangan Lulus digital siap cetak lengkap kop surat, nilai rata-rata/mapel, tanda tangan kepala sekolah, dan QR Code verifikasi keaslian.",
+    "**Panel Panitia Kelulusan (`/admin/graduation`)**: 4 KPI real-time, impor massal data siswa via CSV dengan template siap unduh, manajemen periode SKL, dan ekspor CSV aman."
+  ],
+  "createdAt": "2026-12-13T12:52:29.711Z",
+  "totalFiles": 9,
+  "files": [
+    "src/routes/(app)/admin/graduation/+page.server.ts",
+    "src/routes/(app)/admin/graduation/+page.svelte",
+    "src/routes/(app)/admin/graduation/export/+server.ts",
+    "src/routes/(marketing)/kelulusan/+page.server.ts",
+    "src/routes/(marketing)/kelulusan/+page.svelte",
+    "src/routes/(marketing)/kelulusan/verifikasi/[code]/+page.server.ts",
+    "src/routes/(marketing)/kelulusan/verifikasi/[code]/+page.svelte",
+    "src/lib/server/services/graduation.service.ts",
+    "scripts/migrate-graduation.mjs"
+  ]
+}

@@ -13,6 +13,7 @@ Repositori resmi bundel plugin add-on modular untuk arsitektur **SvelteKit Enter
 | `certificates` | Generator & Verifikasi Sertifikat | `/certificates` & `/verify/[code]` | `certificates-v1.0.0.zip` (Release `v1.1.0`) |
 | `documents` | Repository Dokumen & Unduhan PDF | `/documents` & `/sop` | `documents-v1.0.0.zip` (Release `v1.1.0`) |
 | `ppdb` | PPDB / SPMB Online Sekolah & Madrasah | `/admin/ppdb`, `/ppdb`, & `/ppdb/cek-status` | `ppdb-v1.1.0.zip` (Release `v1.2.1`) |
+| `graduation` | Kelulusan Online SKL Digital | `/admin/graduation`, `/kelulusan`, `/kelulusan/verifikasi/[code]` | `graduation-v1.0.0.zip` (Release `v1.3.0`) |
 
 ## Cara Instalasi
 
