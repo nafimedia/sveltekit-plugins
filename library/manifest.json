@@ -1,0 +1,43 @@
+{
+  "slug": "library",
+  "name": "Perpustakaan Digital Katalog Buku",
+  "description": "Katalog buku fisik serta e-book PDF di halaman publik (/perpustakaan), pencarian kategori pengarang ISBN, serta sirkulasi peminjaman pengembalian di panel admin.",
+  "version": "1.0.0",
+  "icon": "Library",
+  "route": "/admin/library",
+  "isCore": false,
+  "isAddon": true,
+  "order": 27,
+  "extraRoutes": [
+    "src/routes/(app)/admin/library",
+    "src/routes/(marketing)/perpustakaan",
+    "src/routes/api/v1/library"
+  ],
+  "serviceNames": [
+    "library.service.ts"
+  ],
+  "componentDirs": [],
+  "migrationScripts": [
+    "scripts/migrate-library.mjs"
+  ],
+  "repoSlug": "sveltekit-plugins",
+  "releaseTag": "v1.4.0",
+  "features": [
+    "**Katalog Buku Publik OPAC (`/perpustakaan`)**: Pencarian real-time berdasarkan judul, pengarang, penerbit, ISBN, filter kategori, dan format koleksi (Cetak atau E-Book PDF).",
+    "**Unggah Sampul Gambar serta E-Book PDF**: Penyimpanan terpadu dengan validasi magic bytes gambar (maks 5 MB) serta dokumen PDF asli (maks 25 MB).",
+    "**Sirkulasi Peminjaman Pengembalian Otomatis (`/admin/library`)**: Pencatatan transaksi peminjam lengkap pengurangan stok otomatis, deteksi keterlambatan, dan tombol pengingat WhatsApp (`wa.me`).",
+    "**Isolasi Multi-Tenant Subdomain Khusus**: Mendukung domain utama sekolah maupun subdomain khusus seperti `perpus.mabirhud.sch.id` langsung ke `/perpustakaan`."
+  ],
+  "createdAt": "2026-12-13T13:11:16.998Z",
+  "totalFiles": 8,
+  "files": [
+    "src/routes/(app)/admin/library/+page.server.ts",
+    "src/routes/(app)/admin/library/+page.svelte",
+    "src/routes/(app)/admin/library/export/+server.ts",
+    "src/routes/(marketing)/perpustakaan/+page.server.ts",
+    "src/routes/(marketing)/perpustakaan/+page.svelte",
+    "src/routes/api/v1/library/upload/+server.ts",
+    "src/lib/server/services/library.service.ts",
+    "scripts/migrate-library.mjs"
+  ]
+}
